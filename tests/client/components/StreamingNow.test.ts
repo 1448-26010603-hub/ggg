@@ -140,15 +140,19 @@ describe("StreamingNow", () => {
       expect(el.textContent).toContain("Bob");
     });
 
-    it("stays collapsed when nobody is live", async () => {
+    // The panel used to hide itself; it stays and invites instead, so the
+    // invite is the only link on it.
+    it("invites streamers when nobody is live", async () => {
       getStreams.mockResolvedValue({
         verifiedAt: new Date().toISOString(),
         featured: [],
         live: [],
       });
       const el = await mount();
-      expect(el.style.display).toBe("none");
-      expect(el.querySelectorAll("a")).toHaveLength(0);
+      expect(el.style.display).not.toBe("none");
+      const links = el.querySelectorAll("a");
+      expect(links).toHaveLength(1);
+      expect(links[0].getAttribute("href")).toContain("discord.gg");
     });
 
     it("owns no timer: disconnecting stops all polling", async () => {
